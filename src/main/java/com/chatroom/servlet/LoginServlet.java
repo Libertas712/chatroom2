@@ -1,6 +1,7 @@
 package com.chatroom.servlet;
 
-import com.chatroom.model.User;  // 确保这行存在
+import com.chatroom.model.Message;
+import com.chatroom.model.User;
 
 import javax.servlet.ServletContext;
 import javax.servlet.ServletException;
@@ -29,16 +30,25 @@ public class LoginServlet extends HttpServlet {
         }
 
         HttpSession session = req.getSession();
-        session.setAttribute("user", new User(username));
+        User newUser = new User(username);
+        session.setAttribute("user", newUser);
 
         // 将用户添加到在线用户列表
         ServletContext context = getServletContext();
-        List<User> onlineUsers = (List<User>) context.getAttribute("onlineUsers");  // 添加类型转换
+        List<User> onlineUsers = (List<User>) context.getAttribute("onlineUsers");
         if (onlineUsers == null) {
             onlineUsers = new ArrayList<>();
             context.setAttribute("onlineUsers", onlineUsers);
         }
-        onlineUsers.add(new User(username));
+        onlineUsers.add(newUser);
+
+        // 添加登录通知消息
+        List<Message> messages = (List<Message>) context.getAttribute("messages");
+        if (messages == null) {
+            messages = new ArrayList<>();
+            context.setAttribute("messages", messages);
+        }
+        messages.add(new Message("系统通知", "用户 " + username + " 进入了聊天室"));
 
         resp.sendRedirect("chat.jsp");
     }

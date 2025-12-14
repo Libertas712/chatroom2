@@ -1,6 +1,7 @@
 package com.chatroom.servlet;
 
-import com.chatroom.model.User;  // 确保这行存在
+import com.chatroom.model.Message;
+import com.chatroom.model.User;
 
 import javax.servlet.ServletContext;
 import javax.servlet.ServletException;
@@ -25,10 +26,17 @@ public class LogoutServlet extends HttpServlet {
         if (user != null) {
             // 从在线用户列表中移除
             ServletContext context = getServletContext();
-            List<User> onlineUsers = (List<User>) context.getAttribute("onlineUsers");  // 添加类型转换
+            List<User> onlineUsers = (List<User>) context.getAttribute("onlineUsers");
             if (onlineUsers != null) {
                 onlineUsers.removeIf(u -> u.getUsername().equals(user.getUsername()));
             }
+
+            // 添加退出通知消息
+            List<Message> messages = (List<Message>) context.getAttribute("messages");
+            if (messages != null) {
+                messages.add(new Message("系统通知", "用户 " + user.getUsername() + " 离开了聊天室"));
+            }
+
             session.invalidate();
         }
 
